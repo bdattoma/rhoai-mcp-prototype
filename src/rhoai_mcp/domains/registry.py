@@ -236,6 +236,35 @@ class SummaryPlugin(BasePlugin):
         return True, "Summary tools use core domain clients"
 
 
+class CatalogPlugin(BasePlugin):
+    """Plugin for Model Catalog management.
+
+    Provides tools to list, search, and query models from the RHOAI Model Catalog,
+    including both Red Hat AI Models and Red Hat AI Validated Models.
+    """
+
+    def __init__(self) -> None:
+        super().__init__(
+            PluginMetadata(
+                name="catalog",
+                version="1.0.0",
+                description="Model Catalog management",
+                maintainer="rhoai-mcp@redhat.com",
+                requires_crds=[],
+            )
+        )
+
+    @hookimpl
+    def rhoai_register_tools(self, mcp: FastMCP, server: RHOAIServer) -> None:
+        from rhoai_mcp.domains.catalog.tools import register_tools
+
+        register_tools(mcp, server)
+
+    @hookimpl
+    def rhoai_health_check(self, server: RHOAIServer) -> tuple[bool, str]:  # noqa: ARG002
+        return True, "Catalog tools read from model-catalog pod"
+
+
 def get_core_plugins() -> list[BasePlugin]:
     """Return all core domain plugin instances.
 
@@ -251,4 +280,5 @@ def get_core_plugins() -> list[BasePlugin]:
         StoragePlugin(),
         TrainingPlugin(),
         SummaryPlugin(),
+        CatalogPlugin(),
     ]

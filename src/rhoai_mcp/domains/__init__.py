@@ -7,6 +7,7 @@ External plugins can be discovered via entry points.
 """
 
 from rhoai_mcp.domains.registry import (
+    CatalogPlugin,
     ConnectionsPlugin,
     InferencePlugin,
     NotebooksPlugin,
@@ -18,6 +19,7 @@ from rhoai_mcp.domains.registry import (
 )
 
 __all__ = [
+    "CatalogPlugin",
     "ConnectionsPlugin",
     "InferencePlugin",
     "NotebooksPlugin",

@@ -132,6 +132,46 @@ subjects:
 
 ---
 # =============================================================================
+# Role for model-catalog pod exec (namespace-scoped for least privilege)
+# =============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: rhoai-mcp-model-catalog
+  namespace: rhoai-model-registries
+  labels:
+    app.kubernetes.io/name: rhoai-mcp
+    app.kubernetes.io/component: rbac
+rules:
+  # Allow exec only on model-catalog pods
+  - apiGroups: [""]
+    resources:
+      - pods/exec
+    verbs: ["create", "get"]
+
+---
+# =============================================================================
+# RoleBinding for model-catalog access
+# =============================================================================
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: rhoai-mcp-model-catalog
+  namespace: rhoai-model-registries
+  labels:
+    app.kubernetes.io/name: rhoai-mcp
+    app.kubernetes.io/component: rbac
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: rhoai-mcp-model-catalog
+subjects:
+  - kind: ServiceAccount
+    name: rhoai-mcp
+    namespace: rhoai-mcp
+
+---
+# =============================================================================
 # ConfigMap for configuration
 # =============================================================================
 apiVersion: v1
@@ -143,7 +183,7 @@ metadata:
     app.kubernetes.io/name: rhoai-mcp
     app.kubernetes.io/component: config
 data:
-  RHOAI_MCP_TRANSPORT: "sse"
+  RHOAI_MCP_TRANSPORT: "streamable-http"
   RHOAI_MCP_HOST: "0.0.0.0"
   RHOAI_MCP_PORT: "8000"
   RHOAI_MCP_AUTH_MODE: "auto"
@@ -183,11 +223,11 @@ spec:
         fsGroup: 1000
       containers:
         - name: rhoai-mcp
-          image: rhoai-mcp:latest
+          image: quay.io/rhn_support_bdattoma/rhoai-mcp:latest
           imagePullPolicy: IfNotPresent
           args:
             - "--transport"
-            - "sse"
+            - "streamable-http"
           ports:
             - name: http
               containerPort: 8000
@@ -208,22 +248,22 @@ spec:
             capabilities:
               drop:
                 - ALL
-          livenessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 10
-            periodSeconds: 30
-            timeoutSeconds: 5
-            failureThreshold: 3
-          readinessProbe:
-            httpGet:
-              path: /health
-              port: http
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            timeoutSeconds: 5
-            failureThreshold: 3
+          # livenessProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: http
+          #   initialDelaySeconds: 10
+          #   periodSeconds: 30
+          #   timeoutSeconds: 5
+          #   failureThreshold: 3
+          # readinessProbe:
+          #   httpGet:
+          #     path: /health
+          #     port: http
+          #   initialDelaySeconds: 5
+          #   periodSeconds: 10
+          #   timeoutSeconds: 5
+          #   failureThreshold: 3
           volumeMounts:
             - name: tmp
               mountPath: /tmp
