@@ -217,13 +217,14 @@ spec:
     spec:
       serviceAccountName: rhoai-mcp
       securityContext:
-        runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
-        fsGroup: 1000
+        # runAsNonRoot: true
+        # runAsUser: 1000
+        # runAsGroup: 1000
+        runAsGroup: 0
+        # fsGroup: 1000
       containers:
         - name: rhoai-mcp
-          image: quay.io/rhn_support_bdattoma/rhoai-mcp:latest
+          image: mcpimage:tag
           imagePullPolicy: IfNotPresent
           args:
             - "--transport"
